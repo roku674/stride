@@ -357,6 +357,7 @@ namespace Stride.Engine
                     throw new InvalidOperationException("This TransformComponent already has a Parent, detach it first.");
 
                 item.parent = transform;
+                item.UpdateWorldMatrix();
 
                 Entity?.EntityManager?.OnHierarchyChanged(item.Entity);
                 Entity?.EntityManager?.GetProcessor<TransformProcessor>().NotifyChildrenCollectionChanged(item, true);
