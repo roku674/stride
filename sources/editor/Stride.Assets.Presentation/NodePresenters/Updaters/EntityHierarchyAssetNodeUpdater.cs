@@ -78,14 +78,27 @@ namespace Stride.Assets.Presentation.NodePresenters.Updaters
                     componentCount[type] = ++count;
                 }
             }
-            if (typeof(EntityComponent).IsAssignableFrom(node.Type) 
+            if (typeof(EntityComponent).IsAssignableFrom(node.Type)
                 || node.Type.IsInterface && node.Type.IsImplementedOnAny<EntityComponent>())
             {
+                // Issue #2785: Check if key already exists (added by SessionNodeUpdater for content types).
+                // A type cannot be both an EntityComponent and a content type (marked with [ReferenceSerializer]).
+                // See: https://doc.stride3d.net/latest/en/manual/scripts/custom-assets.html
+                if (node.AttachedProperties.ContainsKey(ReferenceData.Key))
+                {
+                    throw new InvalidOperationException(
+                        $"Type '{node.Type.FullName}' inherits from EntityComponent but is also registered as a content type. " +
+                        "A class cannot be both an EntityComponent and a content type. " +
+                        "Remove the [ReferenceSerializer] attribute from this class or do not inherit from EntityComponent/Script.");
+                }
                 node.AttachedProperties.Add(ReferenceData.Key, new ComponentReferenceViewModel());
             }
             if (typeof(Entity) == node.Type)
             {
-                node.AttachedProperties.Add(ReferenceData.Key, new EntityReferenceViewModel());
+                if (!node.AttachedProperties.ContainsKey(ReferenceData.Key))
+                {
+                    node.AttachedProperties.Add(ReferenceData.Key, new EntityReferenceViewModel());
+                }
             }
         }
     }
